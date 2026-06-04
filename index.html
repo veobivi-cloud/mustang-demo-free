@@ -3003,6 +3003,132 @@ function closeMktModal() { document.getElementById('mkt-modal').classList.remove
 
 
 // ══════════════════════════════════════════════════════
+
+// Rich popup overrides for public cards. These keep admin-entered fields visible.
+function detailValue(v, fallback='-') {
+  return (v === undefined || v === null || String(v).trim() === '') ? fallback : String(v);
+}
+function detailRows(rows) {
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+    ${rows.filter(r => detailValue(r.value, '') !== '').map(r => `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;">${r.label}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.45;">${r.value}</div>
+      </div>`).join('')}
+  </div>`;
+}
+function detailImageGrid(images, title='Hinh anh') {
+  const imgs = (images || []).filter(Boolean);
+  if (!imgs.length) return '';
+  return `<div style="margin-top:16px;">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">${title} (${imgs.length})</div>
+    <div style="display:grid;grid-template-columns:repeat(${Math.min(imgs.length,3)},1fr);gap:8px;">
+      ${imgs.map(img => `<img src="${img}" onclick="showFullImg('${img}')" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;">`).join('')}
+    </div>
+  </div>`;
+}
+function openInfoDetail(id) {
+  const c = COMPANY.find(x => x.id === id); if (!c) return;
+  const lbl = lang === 'zh' ? (c.labelZH || c.label) : lang === 'en' ? (c.labelEN || c.label) : c.label;
+  const sub = lang === 'zh' ? (c.subZH || c.sub || '') : lang === 'en' ? (c.subEN || c.sub || '') : (c.sub || '');
+  const imgs = [c.imgData, ...(c.images || [])].filter(Boolean);
+  showGenericDetail({
+    img: c.imgData || '',
+    icon: c.icon,
+    title: lbl,
+    subtitle: c.value,
+    body: `<p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:12px;">${sub || 'Thong tin dang cap nhat.'}</p>
+      ${detailRows([
+        {label:'Tieu de VI', value:c.label},
+        {label:'Tieu de ZH', value:c.labelZH},
+        {label:'Tieu de EN', value:c.labelEN},
+        {label:'Gia tri', value:c.value},
+        {label:'Mo ta VI', value:c.sub},
+        {label:'Mo ta ZH', value:c.subZH},
+        {label:'Mo ta EN', value:c.subEN},
+        {label:'Icon', value:c.icon},
+      ])}
+      ${detailImageGrid(imgs, 'Hinh anh thong tin')}`
+  });
+}
+function openFeatureDetail(id) {
+  const f = FEATURES.find(x => x.id === id); if (!f) return;
+  const title = lang === 'zh' ? (f.titleZH || f.titleVI) : lang === 'en' ? (f.titleEN || f.titleVI) : f.titleVI;
+  const desc = lang === 'zh' ? (f.descZH || f.descVI) : lang === 'en' ? (f.descEN || f.descVI) : f.descVI;
+  const imgs = [f.imgData, ...(f.images || [])].filter(Boolean);
+  showGenericDetail({
+    img: f.imgData || '',
+    icon: f.icon,
+    title,
+    subtitle: `${detailValue(f.metric, '')} ${detailValue(f.metricLbl, '')}`.trim(),
+    body: `<p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:12px;">${desc || 'Thong tin dang cap nhat.'}</p>
+      <div style="background:var(--primary-bg);border:1px solid rgba(196,30,58,.15);border-radius:12px;padding:16px;text-align:center;margin:12px 0;">
+        <div style="font-family:var(--font2);font-size:36px;font-weight:900;color:var(--primary);">${detailValue(f.metric, '-')}</div>
+        <div style="font-size:13px;color:var(--text2);">${detailValue(f.metricLbl, '')}</div>
+      </div>
+      ${detailRows([
+        {label:'Tieu de VI', value:f.titleVI},
+        {label:'Tieu de ZH', value:f.titleZH},
+        {label:'Tieu de EN', value:f.titleEN},
+        {label:'Mo ta VI', value:f.descVI},
+        {label:'Mo ta ZH', value:f.descZH},
+        {label:'Mo ta EN', value:f.descEN},
+        {label:'Chi so', value:f.metric},
+        {label:'Nhan chi so', value:f.metricLbl},
+        {label:'Icon', value:f.icon},
+      ])}
+      ${detailImageGrid(imgs, 'Hinh anh cong nghe')}`
+  });
+}
+function openClientDetail(name) {
+  const cl = getClientsData().find(x => x.name === name) || {name, logo:'', desc:'', category:'', images:[]};
+  const imgs = [cl.logo, ...(cl.images || [])].filter(Boolean);
+  showGenericDetail({
+    img: cl.logo || '',
+    icon: '??',
+    title: cl.name,
+    subtitle: cl.category || (lang === 'en' ? 'Key Distribution Partner' : 'Doi tac phan phoi'),
+    body: `<p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:12px;">${cl.desc || 'Doi tac ban le quan trong cua Mustang Battery.'}</p>
+      ${detailRows([
+        {label:'Ten khach hang', value:cl.name},
+        {label:'Nhom / danh muc', value:cl.category},
+        {label:'Mo ta', value:cl.desc},
+        {label:'Logo', value:cl.logo ? 'Da upload logo' : ''},
+        {label:'So anh bo sung', value:(cl.images || []).length ? String((cl.images || []).length) : ''},
+      ])}
+      ${detailImageGrid(imgs, 'Logo va hinh anh khach hang')}`
+  });
+}
+function openMktDetail(idx) {
+  const m = MARKET[idx]; if (!m) return;
+  const label = lang === 'zh' ? (m.labelZH || m.label) : lang === 'en' ? (m.labelEN || m.label) : m.label;
+  const descs = {
+    'bar-eu': 'Chau Au la thi truong xuat khau lon nhat, chiem 74% doanh thu.',
+    'bar-na': 'Bac My tap trung vao cac nha ban le lon tai thi truong My.',
+    'bar-as': 'Chau A gom Nhat Ban, Dong Nam A va cac doi tac khu vuc.',
+    'bar-oc': 'Dai Duong Chau chu yeu la thi truong Australia.'
+  };
+  showGenericDetail({
+    img: (m.images || [])[0] || '',
+    icon: '??',
+    title: label,
+    subtitle: `${m.pct}% ty le doanh thu`,
+    body: `<div style="text-align:center;background:var(--primary-bg);border-radius:12px;padding:18px;margin-bottom:14px;border:1px solid rgba(196,30,58,.15);">
+        <div style="font-family:var(--font2);font-size:54px;font-weight:900;color:var(--primary);line-height:1;">${m.pct}%</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px;">ty le doanh thu / phan bo thi truong</div>
+      </div>
+      <p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:12px;">${m.desc || descs[m.barClass] || 'Thong tin dang cap nhat.'}</p>
+      ${detailRows([
+        {label:'Nhan VI', value:m.label},
+        {label:'Nhan ZH', value:m.labelZH},
+        {label:'Nhan EN', value:m.labelEN},
+        {label:'Ty le', value:m.pct + '%'},
+        {label:'Mau bieu do', value:m.barClass},
+        {label:'Mo ta', value:m.desc},
+      ])}
+      ${detailImageGrid(m.images || [], 'Hinh anh thi truong')}`
+  });
+}
 // CLOUD SYNC - Hybrid: Netlify Blobs (server) + JSONBin fallback
 // ══════════════════════════════════════════════════════
 
