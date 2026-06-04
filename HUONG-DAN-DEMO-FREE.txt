@@ -1,0 +1,26 @@
+HUONG DAN DEMO FREE - WEBSITE MUSTANG
+
+Van de ban gap:
+- Anh va noi dung upload trong Admin dang duoc luu trong localStorage cua trinh duyet.
+- localStorage chi nam tren may dang upload, nen may khac mo link se khong tu co du lieu/anh do.
+
+Goi nay da chinh:
+- Khi deploy len Netlify, moi may mo website se tu ket noi Netlify Blobs qua /sb-proxy va tu lay data demo.
+- Admin van can bam "Day data len" sau khi sua/upload anh de luu len cloud.
+- Cac thao tac luu san pham, cong nghe, timeline, thong tin cong ty, thi truong, lien he, logo, khach hang co the tu sync neu bat tu dong sync.
+
+Cach dung nhanh:
+1. Tao site Netlify free bang mot trong hai cach:
+   - Khuyen dung: dua thu muc nay len GitHub roi ket noi Netlify voi repo do.
+   - Hoac dung Netlify CLI: netlify deploy --prod --dir .
+2. Luu y: phai deploy ca thu muc, khong chi rieng file index.html, vi can co netlify.toml va netlify/edge-functions/sb-proxy.js.
+3. Mo link Netlify vua tao.
+4. Vao Admin, bam muc "Dong bo & Chia se".
+5. Bam "Ket noi".
+6. Sua noi dung/upload anh trong Admin.
+7. Bam "Day data len" hoac bat "Tu dong sync".
+8. Gui link Netlify cho may khac. May khac refresh trang se tu thay data/anh da push.
+
+Ghi chu:
+- Neu anh qua lon, nen nen anh truoc khi upload de trang nhe hon va sync on dinh hon.
+- Cach nay phu hop demo free. Khi lam ban chinh thuc nen tach rieng hosting, database va image storage.
